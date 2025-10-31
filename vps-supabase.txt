@@ -1,0 +1,5 @@
+paroly uytgetmek ucin supabase/docker/.env POSTGRES_PASSWORD
+
+docker compose down -v
+rm -rf volumes/db/data/
+docker compose up -d

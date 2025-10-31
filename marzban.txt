@@ -1,0 +1,176 @@
+https://www.youtube.com/watch?v=yTHhXdIrxlw
+https://github.com/ServerTechnologies/youtube-instructions/blob/main/marzban-settings.md
+
+1. VPS almaly
+2. Domen almaly
+    a) https://www.duckdns.org dan mugt sub domen alyp bolyar.
+    b) Domeni VPS-in ip-syna ugrukdurmaly.
+4. VPS terminalyna baglanmaly
+    - MobaXterm yada CMD yada Termux ulanyp bolar.
+5. Gerekli paketlary yukleyas
+    a) apt update
+    b) apt install curl
+    c) apt install socat
+6. VPS-in 80 ve 443 portlaryny acmaly.
+    a) hosting paneldan portlary acyas.
+    b) sudo ufw allow 80/tcp
+    c) sudo ufw allow 443/tcp
+    d) sudo ufw reload 
+    e) sudo uwf status
+7. SSL yuklemeli
+    1-njy yoly:
+        a) curl https://get.acme.sh | sh -s email=your@mail.com
+        b) export DOMAIN=your.domain
+        c) mkdir -p /var/lib/marzban/certs
+        d) ~/.acme.sh/acme.sh \
+                --issue --force --standalone -d "$DOMAIN" \
+                --fullchain-file "/var/lib/marzban/certs/$DOMAIN.cer" \
+                --key-file "/var/lib/marzban/certs/$DOMAIN.cer.key"
+    2-nji yoly:
+        a) sudo apt install certbot python3-certbot-nginx -y
+        b) sudo certbot --nginx -d your.domain
+        c) Sertifikatymyzy basga yere kopyalap goyyas.
+sudo cp /etc/letsencrypt/live/your.domain/fullchain.pem /var/lib/marzban/certs/cert.pem
+sudo cp /etc/letsencrypt/live/your.domain/privkey.pem /var/lib/marzban/certs/key.pem
+8. Marzbany gurnayas
+    a) sudo bash -c "$(curl -sL https://github.com/Gozargah/Marzban-scripts/raw/master/marzban.sh)" @ install
+    b) /opt/marzban/.env faylyn icinde ssl sertifikatymyzyn yoluny gorkezmeli. On sertifiatymyzy belli yere alyp goyupdyk. Birinji adyny goryas ve sona gora ony .env faylynda gorkesyas.
+        I.  ls /var/lib/marzban/certs/
+        II. nano /opt/marzban/.env
+	    UVICORN_SSL_CERTFILE = "/var/lib/marzban/certs/seninfaylyn.formaty"
+	    UVICORN_SSL_KEYFILE = "/var/lib/marzban/certs/seninfaylyn.formaty"
+	    XRAY_SUBSCRIPTION_URL_PREFIX = "https://your.domain"
+9. Marzbany isletyas.
+    a) marzban restart
+    b) marzban cli admin create --sudo
+    c) https://your.domain:8000/dashboard/
+10. Paneli duzsyas
+    a) 
+    b) onki configi ayryp taze config goyyas
+{
+  "log": {
+    "loglevel": "warning"
+  },
+  "routing": {
+    "rules": [
+      {
+        "ip": [
+          "geoip:private"
+        ],
+        "outboundTag": "BLOCK",
+        "type": "field"
+      }
+    ]
+  },
+  "inbounds": [
+    {
+      "tag": "VMESS TCP NOTLS",
+      "listen": "0.0.0.0",
+      "port": 445,
+      "protocol": "vmess",
+      "settings": {
+        "clients": []
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "tcpSettings": {},
+        "security": "none"
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": [
+          "http",
+          "tls",
+          "quic"
+        ]
+      }
+    },
+    {
+      "tag": "TROJAN TCP NOTLS",
+      "listen": "0.0.0.0",
+      "port": 444,
+      "protocol": "trojan",
+      "settings": {
+        "clients": []
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "tcpSettings": {},
+        "security": "none"
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": [
+          "http",
+          "tls",
+          "quic"
+        ]
+      }
+    },
+    {
+      "tag": "VLESS TCP REALITY",
+      "listen": "0.0.0.0",
+      "port": 443,
+      "protocol": "vless",
+      "settings": {
+        "clients": [],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "tcpSettings": {},
+        "security": "reality",
+        "realitySettings": {
+          "show": false,
+          "dest": "microsoft.com:443",
+          "xver": 0,
+          "serverNames": [
+            "microsoft.com",
+            "www.microsoft.com",
+            "outlook.live.com"
+          ],
+          "privateKey": "Barik ozun goymaly",
+          "shortIds": [
+            "Barik ozun goymaly "
+          ]
+        }
+      },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": [
+          "http",
+          "tls",
+          "quic"
+        ]
+      }
+    },
+    {
+      "tag": "Shadowsocks TCP",
+      "listen": "0.0.0.0",
+      "port": 1080,
+      "protocol": "shadowsocks",
+      "settings": {
+        "clients": [],
+        "network": "tcp,udp"
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "protocol": "freedom",
+      "tag": "DIRECT"
+    },
+    {
+      "protocol": "blackhole",
+      "tag": "BLOCK"
+    }
+  ]
+}
+    c) privateKey we ShortIds yerine goymaly bahlarymyzy alyas ve yerine goyyas
+        I. docker exec marzban-marzban-1 xray x25519
+        II. openssl rand -hex 8
+    d) Save we Restart Core duwmelerine basyp taze configimyzy isletyas
+11. VPN duzyas
+
+
+

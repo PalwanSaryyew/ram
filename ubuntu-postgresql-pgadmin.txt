@@ -1,0 +1,48 @@
+1. PostgreSQL Kurulumu
+sudo apt update
+sudo apt install postgresql postgresql-contrib -y
+
+2. PostgreSQL’i Dışarıya Açacak Şekilde
+sudo nano /etc/postgresql/16/main/postgresql.conf
+listen_addresses = '*'
+--fayla su setiri yazdyr we cyk
+
+sudo nano /etc/postgresql/16/main/pg_hba.conf
+host    all    all    0.0.0.0/0    md5
+--fayla su setiri yazdyr we cyk
+
+sudo systemctl restart postgresql
+
+3. PostgreSQL Kullanıcı Şifresi Değiştirme
+sudo -u postgres psql
+ALTER USER postgres WITH PASSWORD 'GÜÇLÜ_SİFRE';
+\q
+
+4. Firewall’dan 5432 Portunu Açma
+sudo ufw allow 5432/tcp
+sudo ufw reload
+
+5. pgAdmin4 Kurulumu (pipx ile önerilir)
+sudo apt install pipx -y
+pipx install pgadmin4
+/root/.local/bin/pgadmin4
+
+6.pgAdmin4’ün dışarıdan erişilebilmesi için 5050 portunu firewall’dan açın.
+sudo ufw allow 5050/tcp
+sudo ufw reload
+sudo ufw status
+
+nano /root/.local/share/pipx/venvs/pgadmin4/lib/python3.12/site-packages/pgadmin4/config_local.py
+SERVER_MODE = True
+DEFAULT_SERVER = '0.0.0.0'
+--fayla su setirleri yazdyr we cyk
+
+
+pgAdmin başlatmak
+/root/.local/bin/pgadmin4
+
+mysal prisma url
+DATABASE_URL="postgresql://postgres:StoreDb31@72.61.22.116:5432/postgres"
+
+
+

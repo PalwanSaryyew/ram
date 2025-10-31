@@ -1,0 +1,101 @@
+{
+   "log": {
+      "loglevel": "warning"
+   },
+   "routing": {
+      "rules": [
+         {
+            "ip": ["geoip:private"],
+            "outboundTag": "BLOCK",
+            "type": "field"
+         }
+      ]
+   },
+   "inbounds": [
+      {
+         "tag": "VMESS TCP NOTLS",
+         "listen": "0.0.0.0",
+         "port": 445,
+         "protocol": "vmess",
+         "settings": {
+            "clients": []
+         },
+         "streamSettings": {
+            "network": "tcp",
+            "tcpSettings": {},
+            "security": "none"
+         },
+         "sniffing": {
+            "enabled": true,
+            "destOverride": ["http", "tls", "quic"]
+         }
+      },
+      {
+         "tag": "TROJAN TCP NOTLS",
+         "listen": "0.0.0.0",
+         "port": 444,
+         "protocol": "trojan",
+         "settings": {
+            "clients": []
+         },
+         "streamSettings": {
+            "network": "tcp",
+            "tcpSettings": {},
+            "security": "none"
+         },
+         "sniffing": {
+            "enabled": true,
+            "destOverride": ["http", "tls", "quic"]
+         }
+      },
+
+      {
+         "tag": "VLESS WS TLS CDN",
+         "listen": "0.0.0.0",
+         "port": 443,
+         "protocol": "vless",
+         "settings": {
+            "clients": [],
+            "decryption": "none"
+         },
+         "streamSettings": {
+            "network": "ws",
+            "wsSettings": {
+               "path": "/vpn-cdn-ws",
+               "headers": {
+                  "Host": "cdn.yyldyz.cloud"
+               }
+            },
+            "security": "tls",
+            "tlsSettings": {
+               "alpn": ["http/1.1", "h2"],
+               "certificates": []
+            }
+         },
+         "sniffing": {
+            "enabled": true,
+            "destOverride": ["http", "tls"]
+         }
+      },
+      {
+         "tag": "Shadowsocks TCP",
+         "listen": "0.0.0.0",
+         "port": 1080,
+         "protocol": "shadowsocks",
+         "settings": {
+            "clients": [],
+            "network": "tcp,udp"
+         }
+      }
+   ],
+   "outbounds": [
+      {
+         "protocol": "freedom",
+         "tag": "DIRECT"
+      },
+      {
+         "protocol": "blackhole",
+         "tag": "BLOCK"
+      }
+   ]
+}
